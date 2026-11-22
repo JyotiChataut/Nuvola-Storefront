@@ -125,7 +125,7 @@ export const Header: React.FC<HeaderProps> = ({ categories }) => {
             type="button"
             onClick={() => setIsCartOpen(true)}
             className="relative p-2.5 text-ink hover:text-forest rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-forest transition-colors"
-            aria-label={`Shopping bag containing ${cartCount} items`}
+            aria-label={`Shopping bag containing ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
           >
             <ShoppingBag size={20} aria-hidden="true" />
             {cartCount > 0 && (
