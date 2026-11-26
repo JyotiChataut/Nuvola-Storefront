@@ -13,9 +13,11 @@ interface CheckoutRequest {
     region?: unknown;
   };
   items?: unknown;
+  discountCode?: unknown;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DISCOUNT_CODE_PATTERN = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
 
 function toText(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -70,6 +72,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
   if (items.length === 0) return fail("Your cart is empty.", 400);
 
+  const discountCode = toText(body.discountCode).toUpperCase();
+  if (discountCode !== "" && !DISCOUNT_CODE_PATTERN.test(discountCode)) {
+    return fail("Enter a valid discount code.", 400);
+  }
+
   let response: Response;
   try {
     response = await fetch(`${base.replace(/\/$/, "")}/v1/public/orders`, {
@@ -82,6 +89,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         storeSlug,
         customer: { name, email, city, region },
         items,
+        ...(discountCode ? { discountCode } : {}),
       }),
       cache: "no-store",
     });

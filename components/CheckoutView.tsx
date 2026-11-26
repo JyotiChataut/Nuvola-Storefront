@@ -87,6 +87,7 @@ export function CheckoutView() {
     'idle' | 'submitting' | 'success' | 'error'
   >('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [discountCode, setDiscountCode] = useState('');
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const idempotency = useRef<{ key: string; fingerprint: string } | null>(
     null,
@@ -123,7 +124,12 @@ export function CheckoutView() {
         return;
       }
 
-      const payload = { customer: form, items };
+      const code = discountCode.trim().toUpperCase();
+      const payload = {
+        customer: form,
+        items,
+        ...(code ? { discountCode: code } : {}),
+      };
       const fingerprint = JSON.stringify(payload);
       const current = idempotency.current;
       const attempt =
@@ -335,6 +341,37 @@ export function CheckoutView() {
               />
             </label>
           </div>
+        </section>
+
+        <section
+          aria-labelledby="checkout-discount-heading"
+          className="rounded-md border border-hairline p-5"
+        >
+          <h2
+            id="checkout-discount-heading"
+            className="text-title-md font-semibold text-ink"
+          >
+            Discount code
+          </h2>
+          <p className="mt-2 text-body-sm text-ink-muted leading-relaxed">
+            Optional. The API checks the code and sets the final total when the
+            order is placed.
+          </p>
+          <label className="mt-4 flex flex-col gap-1.5">
+            <span className="text-caption font-semibold text-ink">Code</span>
+            <input
+              type="text"
+              name="discountCode"
+              autoComplete="off"
+              value={discountCode}
+              onChange={(event) => {
+                setDiscountCode(event.target.value);
+                if (status === 'error') setStatus('idle');
+              }}
+              placeholder="WELCOME10"
+              className={inputClasses}
+            />
+          </label>
         </section>
 
         <section
